@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Portal Escolar – Colégio Cese</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #f4f6f8; color: #333; }
+    header { background: #0b3c5d; color: #fff; padding: 15px; display: flex; align-items: center; justify-content: center; flex-direction: column; }
+    header img { height: 80px; margin-bottom: 8px; object-fit: contain; }
+    header h1 { font-size: 20px; margin: 0; text-align: center; }
+    main { padding: 20px; max-width: 1300px; margin: 0 auto; }
+    .card { background: #fff; border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+    .hidden { display: none !important; }
+    input, button, select { width: 100%; padding: 10px; margin-top: 8px; margin-bottom: 12px; border-radius: 6px; border: 1px solid #ccc; font-size: 15px; box-sizing: border-box; }
+    button { background: #0b3c5d; color: #fff; border: none; cursor: pointer; font-weight: bold; }
+    button:hover { opacity: .9; }
+    .btn-save { background: #27ae60; margin-top: 15px; }
+    .btn-logout { background: #7f8c8d; width: auto; padding: 8px 15px; }
+    .btn-edit { background: #f39c12; color: #fff; padding: 4px 8px; font-size: 12px; width: auto; margin: 2px; border-radius: 4px; border: none; cursor: pointer; }
+    .btn-delete { background: #c0392b; color: #fff; padding: 4px 8px; font-size: 12px; width: auto; margin: 2px; border-radius: 4px; border: none; cursor: pointer; }
+    
+    /* Grid de Perfis */
+    .profile-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 20px; }
+    .profile-card { background: #fff; border: 2px solid #e0e0e0; border-radius: 12px; padding: 25px 15px; text-align: center; cursor: pointer; transition: all 0.3s ease; }
+    .profile-card:hover { border-color: #0b3c5d; transform: translateY(-3px); box-shadow: 0 4px 12px rgba(11,60,93,0.15); }
+    .profile-card.active { border-color: #0b3c5d; background-color: #f0f7fc; }
+    .profile-icon { font-size: 40px; margin-bottom: 10px; display: block; }
+    .profile-title { font-size: 16px; font-weight: bold; color: #0b3c5d; }
+
+    /* Estrutura de Abas Administrativas */
+    .admin-menu { display: flex; gap: 10px; background: #e0e6ed; padding: 10px; border-radius: 6px; margin-bottom: 20px; flex-wrap: wrap; }
+    .admin-tab { flex: 1; min-width: 150px; background: #fff; color: #0b3c5d; border: 1px solid #ccc; padding: 10px; border-radius: 4px; text-align: center; cursor: pointer; font-weight: bold; }
+    .admin-tab.active { background: #0b3c5d; color: #fff; border-color: #0b3c5d; }
+
+    /* Tabelas */
+    table { width: 100%; border-collapse: collapse; margin-top: 15px; background: #fff; margin-bottom: 25px; }
+    th, td { border: 1px solid #ddd; padding: 10px; text-align: center; font-size: 14px; }
+    th { background-color: #0b3c5d; color: white; }
+    td:first-child { text-align: left; font-weight: bold; }
+    .grade-input { width: 80px; padding: 6px; margin: 0 auto; text-align: center; border-radius: 4px; border: 1px solid #aaa; font-size: 14px; display: block; }
+    
+    /* Cores Pedagógicas Condicionais */
+    .low-grade { color: #c0392b; font-weight: bold; }
+    .good-grade { color: #27ae60; font-weight: bold; }
+    .bold-total { font-weight: bold; background: #f9f9f9; }
+
+    .checkbox-container { max-height: 120px; overflow-y: auto; border: 1px solid #ccc; padding: 8px; border-radius: 6px; background: #fafafa; margin-bottom: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .checkbox-item { display: flex; align-items: center; gap: 8px; font-size: 13px; text-align: left; }
+    .checkbox-item input { width: auto; margin: 0; }
+    .user-list { max-height: 450px; overflow-y: auto; border: 1px solid #ddd; padding: 8px; border-radius: 6px; background: #fafafa; margin-top: 10px; }
+    .user-item { padding: 10px; border-bottom: 1px solid #eee; font-size: 13px; display: flex; justify-content: space-between; align-items: center; background: #fff; margin-bottom: 5px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    
+    .aviso-secretaria { background: #fff3cd; border: 1px solid #ffeeba; color: #856404; padding: 12px; border-radius: 6px; text-align: center; font-weight: bold; font-size: 13px; margin-top: 20px; }
+    .etapa-title { background: #eef3f7; padding: 10px 12px; border-left: 5px solid #0b3c5d; margin-top: 25px; color: #0b3c5d; font-size: 15px; font-weight: bold; display: flex; justify-content: space-between; }
+    .tag-curso { background: #27ae60; color: white; padding: 2px 8px; border-radius: 4px; font-size: 11px; vertical-align: middle; margin-left: 10px; }
+    
+    /* Rodapé Informativo e Legendas */
+    .footer-legend { background: #fff; border-top: 2px solid #0b3c5d; padding: 20px; margin-top: 40px; }
+    .legend-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; max-width: 1300px; margin: 0 auto; }
+    .legend-item { font-size: 14px; color: #444; }
+    .legend-item strong { color: #0b3c5d; }
+    footer { background: #eee; padding: 15px; font-size: 13px; text-align: center; color: #555; }
+  </style>
+</head>
+<body>
+
+<header>
+  <img src="LOGO CESE.jpg" alt="Colégio Cese" onerror="this.style.display='none'">
+  <h1>Portal Escolar – Acompanhamento Pedagógico Interno</h1>
+</header>
+
+<main>
+  <div class="card" id="loginCard">
+    <h2 style="text-align: center; margin-bottom: 5px;">Acesso ao Portal</h2>
+    <p style="text-align: center; color: #666; margin-top: 0;">Selecione seu perfil oficial:</p>
+    
+    <div class="profile-grid">
+      <div class="profile-card" onclick="selectProfile('coordenacao')">
+        <span class="profile-icon">💼</span>
+        <span class="profile-title">Coordenação</span>
+      </div>
+      <div class="profile-card" onclick="selectProfile('professor')">
+        <span class="profile-icon">👨‍🏫</span>
+        <span class="profile-title">Professor</span>
+      </div>
+      <div class="profile-card" onclick="selectProfile('familia')">
+        <span class="profile-icon">🏠</span>
+        <span class="profile-title">Família / Aluno</span>
+      </div>
+    </div>
+
+    <div id="credentialsArea" class="hidden" style="margin-top: 25px; border-top: 1px solid #eee; padding-top: 20px;">
+      <h3 id="loginFormTitle" style="margin-top:0; color:#0b3c5d;">Login</h3>
+      <label for="usernameInput">Usuário:</label>
+      <input type="text" id="usernameInput" placeholder="Digite seu usuário">
+      <label for="passwordInput">Senha:</label>
+      <input type="password" id="passwordInput" placeholder="Digite sua senha">
+      <button onclick="executeLogin()" style="font-size:16px; padding:12px;">Autenticar no Portal</button>
+    </div>
+  </div>
+
+  <div id="panel" class="hidden">
+    <div class="card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+      <div>
+        <h2 id="welcome" style="margin:0; color:#0b3c5d;"></h2>
+        <p id="roleInfo" style="margin:5px 0 0 0; color: #555; font-size:14px;"></p>
+        <div id="faltasDisplay" style="font-size: 14px; font-weight: bold; color: #c0392b; margin-top: 5px;"></div>
+      </div>
+      <button onclick="logout()" class="btn-logout">Sair do Sistema</button>
+    </div>
+
+    <div id="boletimSection" class="card hidden">
+      <h3 style="color: #0b3c5d; margin-top:0;">Boletim de Notas Informativo de Acompanhamento</h3>
+      <div id="gradesArea"></div>
+      <div class="aviso-secretaria">
+        ⚠️ ATENÇÃO: As notas contidas neste boletim são apenas para acompanhamento pedagógico e não substituem os registros oficiais da secretaria escolar do Colégio Cese.
+      </div>
+    </div>
+
+    <div id="professorSection" class="card hidden">
+      <h3 style="color: #0b3c5d; margin-top:0;">Painel de Lançamento – Corpo Docente</h3>
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 15px;">
+        <div>
+          <label>1. Etapa Disponível para Lançamento:</label>
+          <select id="profEtapaSel" disabled style="background-color: #e9ecef; cursor: not-allowed; font-weight: bold; color: #c0392b;"></select>
+        </div>
+        <div>
+          <label>2. Selecione a Turma:</label>
+          <select id="profTurmaSel" onchange="renderInterfaceProfessor()"></select>
+        </div>
+        <div>
+          <label>3. Selecione o Componente:</label>
+          <select id="profMateriaSel" onchange="renderInterfaceProfessor()"></select>
+        </div>
+      </div>
+      <div id="profLinguetaAlunos"></div>
+      <div id="profBotaoArea"></div>
+    </div>
+
+    <div id="coordenacaoSection" class="hidden">
+      <div class="admin-menu">
+        <div class="admin-tab active" id="tabBtn_notas" onclick="switchAdminTab('notas')">📊 Lançamentos Gerais</div>
+        <div class="admin-tab" id="tabBtn_prof" onclick="switchAdminTab('prof')">👨‍🏫 Gerenciar Professores</div>
+        <div class="admin-tab" id="tabBtn_aluno" onclick="switchAdminTab('aluno')">🎓 Gerenciar Alunos</div>
+        <div class="admin-tab" id="tabBtn_comp" onclick="switchAdminTab('comp')">📚 Cadastrar Componentes</div>
+      </div>
+
+      <div id="tabContent_notas" class="card admin-content">
+        <h3 style="color:#0b3c5d; margin-top:0;">Painel de Lançamento Direto – Controle Total da Coordenação</h3>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 15px;">
+          <div>
+            <label>1. Selecione a Turma:</label>
+            <select id="coordTurmaSel" onchange="renderInterfaceCoordenador()"></select>
+          </div>
+          <div>
+            <label>2. Selecione a Matéria / Componente:</label>
+            <select id="coordMateriaSel" onchange="renderInterfaceCoordenador()"></select>
+          </div>
+          <div>
+            <label>3. Selecione Qualquer Etapa:</label>
+            <select id="coordEtapaSel" onchange="renderInterfaceCoordenador()"></select>
+          </div>
+        </div>
+        
+        <div id="coordLinguetaAlunos"></div>
+        <div id="coordBotaoArea"></div>
+      </div>
+
+      <div id="tabContent_prof" class="card admin-content hidden">
+        <h3 style="color:#0b3c5d; margin-top:0;">Gerenciamento de Professores (Cadastro / Edição / Exclusão)</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px;">
+          <div>
+            <h4 id="teacherFormTitle">Cadastrar Novo Docente</h4>
+            <input type="hidden" id="editTeacherIndex" value="">
+            
+            <label>Nome Completo do Professor:</label>
+            <input type="text" id="newTeacherName" placeholder="Ex: Professor Marcos Castro" oninput="gerarCredenciaisAutomaticas('prof')">
+            
+            <p style="margin: 4px 0 12px 0; font-size: 13px; color: #555;">
+              Acesso Gerado: <b>Usuário:</b> <span id="previewProfUser" style="color:#0b3c5d;">-</span> | <b>Senha:</b> <span id="previewProfPass" style="color:#0b3c5d;">-</span>
+            </p>
+
+            <label>Vincular Turmas Obrigatórias:</label>
+            <div id="teacherTurmasCheckboxes" class="checkbox-container"></div>
+
+            <label>Vincular Componentes Curriculares:</label>
+            <div id="teacherSubjectsCheckboxes" class="checkbox-container"></div>
+
+            <div style="display:flex; gap:10px;">
+              <button onclick="salvarTeacher()" id="btnSaveTeacher">Cadastrar Docente</button>
+              <button onclick="limparFormTeacher()" id="btnCancelTeacher" style="background:#e74c3c; display:none;">Cancelar</button>
+            </div>
+          </div>
+          <div>
+            <h4>Professores Cadastrados (Acesso Geral da Coordenação)</h4>
+            <div id="teachersList" class="user-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tabContent_aluno" class="card admin-content hidden">
+        <h3 style="color:#0b3c5d; margin-top:0;">Gerenciamento de Alunos (Cadastro / Edição / Exclusão)</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px;">
+          <div>
+            <h4 id="studentFormTitle">Cadastrar Novo Aluno</h4>
+            <input type="hidden" id="editStudentIndex" value="">
+            
+            <label>Nome Completo do Aluno:</label>
+            <input type="text" id="newStudentName" placeholder="Ex: Arthur Henrique Silva" oninput="gerarCredenciaisAutomaticas('aluno')">
+            
+            <p style="margin: 4px 0 12px 0; font-size: 13px; color: #555;">
+              Acesso Gerado: <b>Usuário:</b> <span id="previewAlunoUser" style="color:#0b3c5d;">-</span> | <b>Senha:</b> <span id="previewAlunoPass" style="color:#0b3c5d;">-</span>
+            </p>
+
+            <label>Definir Turma Alvo:</label>
+            <select id="newStudentTurma"></select>
+
+            <div style="display:flex; gap:10px;">
+              <button onclick="salvarAluno()" id="btnSaveStudent">Cadastrar Aluno</button>
+              <button onclick="limparFormStudent()" id="btnCancelStudent" style="background:#e74c3c; display:none;">Cancelar</button>
+            </div>
+          </div>
+          <div>
+            <h4>Filtro de Alunos por Turma</h4>
+            <select id="filterTurmaList" onchange="renderListaAlunosCoordenacao()"></select>
+            <div id="studentsList" class="user-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tabContent_comp" class="card admin-content hidden">
+        <h3 style="color:#0b3c5d; margin-top:0;">Gerenciar Matriz de Componentes Curriculares</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+          <div>
+            <label>Nome da Nova Disciplina/Componente:</label>
+            <input type="text" id="newSubjectName" placeholder="Ex: Sociologia Contemporânea">
+            <button onclick="cadastrarComponente()">Adicionar à Matriz Geral</button>
+          </div>
+          <div>
+            <h4>Componentes Atuais</h4>
+            <div id="subjectsList" class="user-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="footer-legend">
+  <div class="legend-grid">
+    <div class="legend-item"><strong>AV1:</strong> Avaliação 1</div>
+    <div class="legend-item"><strong>AV2:</strong> Avaliação 2</div>
+    <div class="legend-item"><strong>AF:</strong> Avaliação Final</div>
+    <div class="legend-item"><strong>SIM.:</strong> Simulado</div>
+    <div class="legend-item"><strong>AQ:</strong> Avaliação Qualitativa</div>
+    <div class="legend-item"><strong>REC.:</strong> Recuperação da Etapa</div>
+  </div>
+</div>
+
+<footer>
+  <p>© 2026 Colégio Cese - Sistema de Acompanhamento Pedagógico</p>
+</footer>
+
+<script>
+  // DETECTOR DINÂMICO DE ETAPA EXCLUSIVO PARA O PROFESSOR
+  function obterEtapaProfessor() {
+    let hoje = new Date();
+    let dataLimiteTerceira = new Date("2026-09-10T00:00:00");
+    if (hoje >= dataLimiteTerceira) {
+      return "etapa3";
+    } else {
+      return "etapa2"; 
+    }
+  }
+
+  const PARAMETROS = {
+    etapa1: { max_av1: 6.0, max_av2: 6.0, max_af: 6.0, max_sim: 6.0, max_aq: 6.0, total: 30.0, minimo: 18.0, rec_valor: 24.0, teto_porc: 0.60 },
+    etapa2: { max_av1: 8.0, max_av2: 8.0, max_af: 8.0, max_sim: 8.0, max_aq: 3.0, total: 35.0, minimo: 21.0, rec_valor: 32.0, teto_porc: 0.60 },
+    etapa3: { max_av1: 8.0, max_av2: 8.0, max_af: 8.0, max_sim: 8.0, max_aq: 3.0, total: 35.0, minimo: 21.0, rec_valor: 32.0, teto_porc: 0.60 },
+    rec_final: { max_prova: 60.0, max_trabalho: 40.0, total: 100.0, max_aproveitamento: 60.0 }
+  };
+
+  const MAP_ETAPAS_NOME = {
+    etapa1: "1ª Etapa (Valor: 30) - ENCERRADA",
+    etapa2: "2ª Etapa (Valor: 35) - EM CURSO",
+    etapa3: "3ª Etapa (Valor: 35) - INÍCIO 10/SET",
+    rec_final: "Recuperação Final (Valor: 100)"
+  };
+
+  const turmasPadrao = ["1ª A", "1ª B", "2ª A", "2ª B", "3ª A", "3ª B"];
+
+  const componentesIniciais = [
+    "Língua Portuguesa", "Álgebra", "Geometria", "História Geral", 
+    "História do Brasil", "Química", "Física", "Projeto de Vida", 
+    "Filosofia/Sociologia", "Repertório Cultural (Arte)", "Literatura", 
+    "Redação", "Inglês", "Biologia", "Geografia", "Educação Física"
+  ];
+
+  const alunosPreCadastrados = {
+    "1ª A": ["ANDRÉ LUIZ VASCONCELOS", "ARTHUR FELIPE FERREIRA SOARES", "BERNARDO JOSE BRITO REIS", "DARAH CRISTINA NUNES BORGES", "DAVI NASCIMENTO LOPES"],
+    "1ª B": ["ANA RAQUEL  AZEVEDO MAGALHAES", "ANA LIVIA DOS SANTOS LEITE"],
+    "2ª A": ["ANA ALICE FERNANDES SILVA GOMES", "ANA CAROLINA MAIA SILVA REIS"],
+    "2ª B": ["ANA BEATRIZ OLIVEIRA MENDES", "ANA BEATRIZ RIBEIRO NUNES"],
+    "3ª A": ["ANA CAROLINA APARECIDA SANTOS DUARTE", "ANA CLARA FLORES COSTA"],
+    "3ª B": ["DANIEL ESPINDOLA GOMES", "DAVI SANTOS OLIVEIRA DIAS"]
+  };
+
+  // FUNÇÃO DE AUXÍLIO PARA GERAR USUÁRIO AUTOMÁTICO (nome.sobrenome)
+  function formatarNomeUsuario(nomeCompleto) {
+    let limpo = nomeCompleto.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    let partes = limpo.split(/\s+/).filter(p => p.length > 2 && p !== "dos" && p !== "das" && p !== "com");
+    if(partes.length === 0) return "";
+    if(partes.length === 1) return partes[0];
+    return partes[0] + "." + partes[partes.length - 1];
+  }
+
+  function gerarCredenciaisAutomaticas(tipo) {
+    if(tipo === 'prof') {
+      let nome = document.getElementById("newTeacherName").value;
+      let user = formatarNomeUsuario(nome);
+      document.getElementById("previewProfUser").innerText = user || "-";
+      document.getElementById("previewProfPass").innerText = user ? "123" : "-";
+    } else {
+      let nome = document.getElementById("newStudentName").value;
+      let user = formatarNomeUsuario(nome);
+      document.getElementById("previewAlunoUser").innerText = user || "-";
+      document.getElementById("previewAlunoPass").innerText = user ? "123" : "-";
+    }
+  }
+
+  function inicializarBD() {
+    if (!localStorage.getItem("cese_componentes")) {
+      localStorage.setItem("cese_componentes", JSON.stringify(componentesIniciais));
+    }
+    if (!localStorage.getItem("cese_professores")) {
+      const profs = [
+        { nome: "Regiane Alvarenga", username: "regiane.alvarenga", password: "123", materias: ["Língua Portuguesa", "Literatura"], turmas: ["1ª A", "1ª B", "2ª A"] },
+        { nome: "Marcos Castro", username: "marcos.castro", password: "123", materias: ["Álgebra", "Geometria"], turmas: ["1ª A", "2ª A", "3ª A"] }
+      ];
+      localStorage.setItem("cese_professores", JSON.stringify(profs));
+    }
+    if (!localStorage.getItem("cese_alunos")) {
+      let listaAlunos = [];
+      let notasBD = {};
+      let comps = JSON.parse(localStorage.getItem("cese_componentes"));
+
+      Object.keys(alunosPreCadastrados).forEach(t => {
+        alunosPreCadastrados[t].forEach(nome => {
+          let user = formatarNomeUsuario(nome) || "aluno.cese";
+          let senha = "123";
+
+          listaAlunos.push({ nome: nome, turma: t, username: user, password: senha, faltas: { etapa1:0, etapa2:0, etapa3:0, rec_final:0 } });
+          
+          notasBD[user] = {
+            etapa1: comps.map(m => ({ materia: m, av1:"", av2:"", af:"", sim:"", aq:"", rec:"" })),
+            etapa2: comps.map(m => ({ materia: m, av1:"", av2:"", af:"", sim:"", aq:"", rec:"" })),
+            etapa3: comps.map(m => ({ materia: m, av1:"", av2:"", af:"", sim:"", aq:"", rec:"" })),
+            rec_final: comps.map(m => ({ materia: m, prova:"", trabalho:"" }))
+          };
+        });
+      });
+      localStorage.setItem("cese_alunos", JSON.stringify(listaAlunos));
+      localStorage.setItem("cese_notas", JSON.stringify(notasBD));
+    }
+  }
+
+  inicializarBD();
+
+  let selectedRole = "";
+  let sessionUser = null;
+
+  window.onload = function() {
+    let optTurmas = turmasPadrao.map(t => `<option value="${t}">${t}</option>`).join('');
+    document.getElementById("coordTurmaSel").innerHTML = optTurmas;
+    document.getElementById("newStudentTurma").innerHTML = optTurmas;
+    document.getElementById("filterTurmaList").innerHTML = optTurmas;
+
+    let comps = JSON.parse(localStorage.getItem("cese_componentes")) || [];
+    document.getElementById("coordMateriaSel").innerHTML = comps.map(m => `<option value="${m}">${m}</option>`).join('');
+
+    // PROFESSOR: Rigidamente travado na 2ª Etapa
+    let etapaProfAtiva = obterEtapaProfessor();
+    document.getElementById("profEtapaSel").innerHTML = `<option value="${etapaProfAtiva}">${MAP_ETAPAS_NOME[etapaProfAtiva]}</option>`;
+
+    // COORDENAÇÃO: Controle Total sem nenhuma trava de data
+    document.getElementById("coordEtapaSel").innerHTML = `
+      <option value="etapa1">1ª Etapa (Valor: 30)</option>
+      <option value="etapa2" selected>2ª Etapa (Valor: 35)</option>
+      <option value="etapa3">3ª Etapa (Valor: 35)</option>
+      <option value="rec_final">Recuperação Final (Valor: 100)</option>
+    `;
+
+    renderFormulariosCadastroAuxiliares();
+  };
+
+  function selectProfile(role) {
+    selectedRole = role;
+    document.querySelectorAll('.profile-card').forEach(c => c.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+    document.getElementById("credentialsArea").classList.remove("hidden");
+    document.getElementById("loginFormTitle").innerText = "Acesso - " + (role === 'coordenacao' ? 'Coordenação' : role === 'professor' ? 'Professor' : 'Família/Aluno');
+  }
+
+  function executeLogin() {
+    let u = document.getElementById("usernameInput").value.trim().toLowerCase();
+    let p = document.getElementById("passwordInput").value;
+
+    if (selectedRole === 'coordenacao') {
+      if ((u === 'admin' || u === 'coord') && p === 'cese2026') {
+        sessionUser = { nome: "Coordenação Pedagógica", username: u, role: "coordenacao" };
+      } else { return alert("Acesso da coordenação inválido."); }
+    } 
+    else if (selectedRole === 'professor') {
+      let profs = JSON.parse(localStorage.getItem("cese_professores"));
+      let achado = profs.find(x => x.username === u && x.password === p);
+      if (achado) {
+        sessionUser = { nome: achado.nome, username: achado.username, role: "professor", materias: achado.materias, turmas: achado.turmas || [] };
+      } else { return alert("Professor não localizado ou senha incorreta."); }
+    } 
+    else {
+      let alunos = JSON.parse(localStorage.getItem("cese_alunos"));
+      let achado = alunos.find(x => x.username === u && x.password === p);
+      if (achado) {
+        sessionUser = { nome: achado.nome, username: achado.username, role: "familia", turma: achado.turma, faltas: achado.faltas };
+      } else { return alert("Credenciais da família incorretas."); }
+    }
+
+    document.getElementById("loginCard").classList.add("hidden");
+    document.getElementById("panel").classList.remove("hidden");
+    abrirPaineisPorRole();
+  }
+
+  function abrirPaineisPorRole() {
+    document.getElementById("coordenacaoSection").classList.add("hidden");
+    document.getElementById("professorSection").classList.add("hidden");
+    document.getElementById("boletimSection").classList.add("hidden");
+    document.getElementById("faltasDisplay").innerText = "";
+    
+    if (sessionUser.role === 'coordenacao') {
+      document.getElementById("welcome").innerText = `Bem-vinda, ${sessionUser.nome}!`;
+      document.getElementById("roleInfo").innerText = "Acesso: Coordenação Geral. Controle total de dados e etapas.";
+      document.getElementById("coordenacaoSection").classList.remove("hidden");
+      switchAdminTab('notas');
+    } 
+    else if (sessionUser.role === 'professor') {
+      document.getElementById("welcome").innerText = `Bem-vindo, ${sessionUser.nome}!`;
+      document.getElementById("roleInfo").innerText = `Componentes: ${sessionUser.materias.join(', ')} | Turmas: ${sessionUser.turmas.join(', ')}`;
+      document.getElementById("professorSection").classList.remove("hidden");
+      
+      document.getElementById("profTurmaSel").innerHTML = sessionUser.turmas.map(t => `<option value="${t}">${t}</option>`).join('');
+      document.getElementById("profMateriaSel").innerHTML = sessionUser.materias.map(m => `<option value="${m}">${m}</option>`).join('');
+      renderInterfaceProfessor();
+    } 
+    else {
+      document.getElementById("welcome").innerText = `Bem-vindo, ${sessionUser.nome}!`;
+      document.getElementById("roleInfo").innerText = `Estudante Matriculado na Turma: ${sessionUser.turma}`;
+      document.getElementById("boletimSection").classList.remove("hidden");
+      montarBoletimAluno(sessionUser.username);
+    }
+  }
+
+  function calcularResultadosMateria(alunoNotas, materia, etapa) {
+    let m = PARAMETROS[etapa];
+    let row = alunoNotas[etapa].find(x => x.materia === materia) || {};
+    
+    let av1 = parseFloat(row.av1) || 0;
+    let av2 = parseFloat(row.av2) || 0;
+    let af = parseFloat(row.af) || 0;
+    let sim = parseFloat(row.sim) || 0;
+    let aq = parseFloat(row.aq) || 0;
+    let rec = parseFloat(row.rec) || 0;
+
+    let totalSemRec = av1 + av2 + af + sim + aq;
+    let totalFinal = totalSemRec;
+
+    if (row.rec !== undefined && row.rec !== "") {
+      let notaComRec = rec + aq;
+      let teto = m.total * m.teto_porc;
+      if (notaComRec > teto) notaComRec = teto;
+      if (notaComRec > totalSemRec) totalFinal = notaComRec;
+    }
+    return { totalFinal };
+  }
+
+  function calcularResultadosRecFinal(alunoNotas, materia) {
+    let row = alunoNotas.rec_final.find(x => x.materia === materia) || {};
+    let prova = parseFloat(row.prova) || 0;
+    let trab = parseFloat(row.trabalho) || 0;
+    let soma = prova + trab;
+    if (soma > PARAMETROS.rec_final.max_aproveitamento) soma = PARAMETROS.rec_final.max_aproveitamento;
+    return row.prova === "" && row.trabalho === "" ? "-" : soma.toFixed(1);
+  }
+
+  function montarBoletimAluno(username) {
+    let dbNotas = JSON.parse(localStorage.getItem("cese_notas"));
+    let dbAlunos = JSON.parse(localStorage.getItem("cese_alunos"));
+    let aluno = dbAlunos.find(x => x.username === username);
+    if(!aluno) return;
+    let alunoNotas = dbNotas[username];
+
+    let f1 = aluno.faltas?.etapa1 || 0;
+    let f2 = aluno.faltas?.etapa2 || 0;
+    let f3 = aluno.faltas?.etapa3 || 0;
+    let rf = aluno.faltas?.rec_final || 0;
+    document.getElementById("faltasDisplay").innerHTML = `Faltas Acumuladas: 1ª Et: ${f1} | 2ª Et: ${f2} | 3ª Et: ${f3} | Rec.Final: ${rf}`;
+
+    let html = "";
+    let etapaProfAtiva = obterEtapaProfessor();
+
+    ["etapa1", "etapa2", "etapa3"].forEach(et => {
+      let p = PARAMETROS[et];
+      let badge = (et === etapaProfAtiva) ? `<span class="tag-curso">Em Curso para Professores</span>` : "";
+      let labelEtapa = et === 'etapa1' ? '1ª ETAPA (Valor: 30,0 | Média: 18,0)' : et === 'etapa2' ? '2ª ETAPA (Valor: 35,0 | Média: 21,0)' : '3ª ETAPA (Valor: 35,0 | Média: 21,0)';
+      
+      html += `
+        <div class="etapa-title"><span>${labelEtapa} ${badge}</span></div>
+        <table>
+          <thead>
+            <tr>
+              <th>Componente Curricular</th>
+              <th>AV1 (${p.max_av1.toFixed(1)})</th>
+              <th>AV2 (${p.max_av2.toFixed(1)})</th>
+              <th>AF (${p.max_af.toFixed(1)})</th>
+              <th>SIM (${p.max_sim.toFixed(1)})</th>
+              <th>AQ (${p.max_aq.toFixed(1)})</th>
+              <th>REC (${p.rec_valor.toFixed(1)})</th>
+              <th>Total da Etapa</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      if (alunoNotas && alunoNotas[et]) {
+        alunoNotas[et].forEach(row => {
+          let res = calcularResultadosMateria(alunoNotas, row.materia, et);
+          let classeTotal = res.totalFinal < p.minimo ? "low-grade" : "good-grade";
+          html += `
+            <tr>
+              <td>${row.materia}</td>
+              <td>${row.av1 !== "" ? parseFloat(row.av1).toFixed(1) : "-"}</td>
+              <td>${row.av2 !== "" ? parseFloat(row.av2).toFixed(1) : "-"}</td>
+              <td>${row.af !== "" ? parseFloat(row.af).toFixed(1) : "-"}</td>
+              <td>${row.sim !== "" ? parseFloat(row.sim).toFixed(1) : "-"}</td>
+              <td>${row.aq !== "" ? parseFloat(row.aq).toFixed(1) : "-"}</td>
+              <td>${row.rec !== "" ? parseFloat(row.rec).toFixed(1) : "-"}</td>
+              <td class="${classeTotal} bold-total">${res.totalFinal.toFixed(1)}</td>
+            </tr>
+          `;
+        });
+      }
+      html += `</tbody></table>`;
+    });
+
+    html += `
+      <div class="etapa-title"><span>RECUPERAÇÃO FINAL (Máximo: 60,0 Pontos Oficiais)</span></div>
+      <table>
+        <thead>
+          <tr>
+            <th>Componente Curricular</th>
+            <th>Prova (60,0)</th>
+            <th>Trabalho (40,0)</th>
+            <th>Nota Consolidada da Recuperação</th>
+          </tr>
+        </thead>
+        <tbody>
+    `;
+    if (alunoNotas && alunoNotas.rec_final) {
+      alunoNotas.rec_final.forEach(row => {
+        let totalRF = calcularResultadosRecFinal(alunoNotas, row.materia);
+        html += `
+          <tr>
+            <td>${row.materia}</td>
+            <td>${row.prova !== "" ? parseFloat(row.prova).toFixed(1) : "-"}</td>
+            <td>${row.trabalho !== "" ? parseFloat(row.trabalho).toFixed(1) : "-"}</td>
+            <td class="bold-total good-grade">${totalRF}</td>
+          </tr>
+        `;
+      });
+    }
+    html += `</tbody></table>`;
+
+    document.getElementById("gradesArea").innerHTML = html;
+  }
+
+  function validarTetoNota(input, maximo) {
+    let valor = parseFloat(input.value);
+    if (valor > maximo) {
+      alert(`Atenção: A nota máxima permitida para este campo é ${maximo.toFixed(1)}. O valor inserido foi rejeitado.`);
+      input.value = "";
+      input.focus();
+    }
+  }
+
+  // 1. INTERFACE EM GRADE DO PROFESSOR (TRAVADO NA 2ª ETAPA)
+  function renderInterfaceProfessor() {
+    let et = obterEtapaProfessor(); 
+    let turma = document.getElementById("profTurmaSel").value;
+    let materia = document.getElementById("profMateriaSel").value;
+
+    let dbAlunos = JSON.parse(localStorage.getItem("cese_alunos")) || [];
+    let filtrados = dbAlunos.filter(x => x.turma === turma);
+    let dbNotas = JSON.parse(localStorage.getItem("cese_notas")) || {};
+    let container = document.getElementById("profLinguetaAlunos");
+
+    if (filtrados.length === 0) {
+      container.innerHTML = "<p style='color:red; font-weight:bold;'>Nenhum aluno cadastrado nesta turma.</p>";
+      document.getElementById("profBotaoArea").innerHTML = "";
+      return;
+    }
+
+    let p = PARAMETROS[et];
+    let html = `<table><thead><tr><th>Aluno</th><th>AV1 (${p.max_av1})</th><th>AV2 (${p.max_av2})</th><th>AF (${p.max_af})</th><th>SIM (${p.max_sim})</th><th>AQ (${p.max_aq})</th><th>REC (${p.rec_valor})</th></tr></thead><tbody>`;
+    
+    filtrados.forEach(al => {
+      let rMat = dbNotas[al.username]?.[et]?.find(x => x.materia === materia) || { av1:"", av2:"", af:"", sim:"", aq:"", rec:"" };
+      html += `
+        <tr>
+          <td>${al.nome}</td>
+          <td><input type="number" step="0.1" class="grade-input" id="prof_${al.username}_av1" onchange="validarTetoNota(this, ${p.max_av1})" value="${rMat.av1 ?? ''}"></td>
+          <td><input type="number" step="0.1" class="grade-input" id="prof_${al.username}_av2" onchange="validarTetoNota(this, ${p.max_av2})" value="${rMat.av2 ?? ''}"></td>
+          <td><input type="number" step="0.1" class="grade-input" id="prof_${al.username}_af" onchange="validarTetoNota(this, ${p.max_af})" value="${rMat.af ?? ''}"></td>
+          <td><input type="number" step="0.1" class="grade-input" id="prof_${al.username}_sim" onchange="validarTetoNota(this, ${p.max_sim})" value="${rMat.sim ?? ''}"></td>
+          <td><input type="number" step="0.1" class="grade-input" id="prof_${al.username}_aq" onchange="validarTetoNota(this, ${p.max_aq})" value="${rMat.aq ?? ''}"></td>
+          <td><input type="number" step="0.1" class="grade-input" id="prof_${al.username}_rec" onchange="validarTetoNota(this, ${p.rec_valor})" value="${rMat.rec ?? ''}"></td>
+        </tr>
+      `;
+    });
+    html += "</tbody></table>";
+
+    container.innerHTML = html;
+    document.getElementById("profBotaoArea").innerHTML = `<button onclick="salvarNotasProfessor()" class="btn-save">Salvar Notas da Turma (Professor)</button>`;
+  }
+
+  function salvarNotasProfessor() {
+    let et = obterEtapaProfessor();
+    let turma = document.getElementById("profTurmaSel").value;
+    let materia = document.getElementById("profMateriaSel").value;
+
+    let dbAlunos = JSON.parse(localStorage.getItem("cese_alunos")) || [];
+    let filtrados = dbAlunos.filter(x => x.turma === turma);
+    let dbNotas = JSON.parse(localStorage.getItem("cese_notas")) || {};
+
+    filtrados.forEach(al => {
+      if(!dbNotas[al.username]) dbNotas[al.username] = { etapa1:[], etapa2:[], etapa3:[], rec_final:[] };
+      if(!dbNotas[al.username][et]) dbNotas[al.username][et] = [];
+
+      let row = dbNotas[al.username][et].find(x => x.materia === materia);
+      if(!row) {
+        row = { materia: materia, av1:"", av2:"", af:"", sim:"", aq:"", rec:"" };
+        dbNotas[al.username][et].push(row);
+      }
+
+      let fieldAv1 = document.getElementById(`prof_${al.username}_av1`);
+      let fieldAv2 = document.getElementById(`prof_${al.username}_av2`);
+      let fieldAf = document.getElementById(`prof_${al.username}_af`);
+      let fieldSim = document.getElementById(`prof_${al.username}_sim`);
+      let fieldAq = document.getElementById(`prof_${al.username}_aq`);
+      let fieldRec = document.getElementById(`prof_${al.username}_rec`);
+
+      if(fieldAv1) row.av1 = fieldAv1.value !== "" ? parseFloat(fieldAv1.value) : "";
+      if(fieldAv2) row.av2 = fieldAv2.value !== "" ? parseFloat(fieldAv2.value) : "";
+      if(fieldAf) row.af = fieldAf.value !== "" ? parseFloat(fieldAf.value) : "";
+      if(fieldSim) row.sim = fieldSim.value !== "" ? parseFloat(fieldSim.value) : "";
+      if(fieldAq) row.aq = fieldAq.value !== "" ? parseFloat(fieldAq.value) : "";
+      if(fieldRec) row.rec = fieldRec.value !== "" ? parseFloat(fieldRec.value) : "";
+    });
+
+    localStorage.setItem("cese_notas", JSON.stringify(dbNotas));
+    alert("Notas salvas com sucesso no localStorage!");
+    renderInterfaceProfessor();
+  }
+
+  // 2. NOVA INTERFACE EM GRADE IGUAL PARA O COORDENADOR (TOTALMENTE LIBERADO SEM BLOQUEIOS)
+  function renderInterfaceCoordenador() {
+    let et = document.getElementById("coordEtapaSel").value;
+    let turma = document.getElementById("coordTurmaSel").value;
+    let materia = document.getElementById("coordMateriaSel").value;
+
+    let dbAlunos = JSON.parse(localStorage.getItem("cese_alunos")) || [];
+    let filtrados = dbAlunos.filter(x => x.turma === turma);
+    let dbNotas = JSON.parse(localStorage.getItem("cese_notas")) || {};
+    let container = document.getElementById("coordLinguetaAlunos");
+
+    if (filtrados.length === 0) {
+      container.innerHTML = "<p style='color:red; font-weight:bold;'>Nenhum aluno cadastrado nesta turma.</p>";
+      document.getElementById("coordBotaoArea").innerHTML = "";
+      return;
+    }
+
+    let html = "";
+    if (et === 'rec_final') {
+      let p = PARAMETROS.rec_final;
+      html += `<table><thead><tr><th>Aluno</th><th>Prova (${p.max_prova})</th><th>Trabalho (${p.max_trabalho})</th></tr></thead><tbody>`;
+      filtrados.forEach(al => {
+        let rMat = dbNotas[al.username]?.rec_final?.find(x => x.materia === materia) || { prova:"", trabalho:"" };
+        html += `
+          <tr>
+            <td>${al.nome}</td>
+            <td><input type="number" step="0.1" class="grade-input" id="coord_${al.username}_prova" onchange="validarTetoNota(this, ${p.max_prova})" value="${rMat.prova ?? ''}"></td>
+            <td><input type="number" step="0.1" class="grade-input" id="coord_${al.username}_trabalho" onchange="validarTetoNota(this, ${p.max_trabalho})" value="${rMat.trabalho ?? ''}"></td>
+          </tr>
+        `;
+      });
+    } else {
+      let p = PARAMETROS[et];
+      html += `<table><thead><tr><th>Aluno</th><th>AV1 (${p.max_av1})</th><th>AV2 (${p.max_av2})</th><th>AF (${p.max_af})</th><th>SIM (${p.max_sim})</th><th>AQ (${p.max_aq})</th><th>REC (${p.rec_valor})</th></tr></thead><tbody>`;
+      filtrados.forEach(al => {
+        let rMat = dbNotas[al.username]?.[et]?.find(x => x.materia === materia) || { av1:"", av2:"", af:"", sim:"", aq:"", rec:"" };
+        html += `
+          <tr>
+            <td>${al.nome}</td>
+            <td><input type="number" step="0.1" class="grade-input" id="coord_${al.username}_av1" onchange="validarTetoNota(this, ${p.max_av1})" value="${rMat.av1 ?? ''}"></td>
+            <td><input type="number" step="0.1" class="grade-input" id="coord_${al.username}_av2" onchange="validarTetoNota(this, ${p.max_av2})" value="${rMat.av2 ?? ''}"></td>
+            <td><input type="number" step="0.1" class="grade-input" id="coord_${al.username}_af" onchange="validarTetoNota(this, ${p.max_af})" value="${rMat.af ?? ''}"></td>
+            <td><input type="number" step="0.1" class="grade-input" id="coord_${al.username}_sim" onchange="validarTetoNota(this, ${p.max_sim})" value="${rMat.sim ?? ''}"></td>
+            <td><input type="number" step="0.1" class="grade-input" id="coord_${al.username}_aq" onchange="validarTetoNota(this, ${p.max_aq})" value="${rMat.aq ?? ''}"></td>
+            <td><input type="number" step="0.1" class="grade-input" id="coord_${al.username}_rec" onchange="validarTetoNota(this, ${p.rec_valor})" value="${rMat.rec ?? ''}"></td>
+          </tr>
+        `;
+      });
+    }
+    html += "</tbody></table>";
+    container.innerHTML = html;
+    document.getElementById("coordBotaoArea").innerHTML = `<button onclick="salvarNotasCoordenador()" class="btn-save">Salvar Modificações (Coordenação)</button>`;
+  }
+
+  function salvarNotasCoordenador() {
+    let et = document.getElementById("coordEtapaSel").value;
+    let turma = document.getElementById("coordTurmaSel").value;
+    let materia = document.getElementById("coordMateriaSel").value;
+
+    let dbAlunos = JSON.parse(localStorage.getItem("cese_alunos")) || [];
+    let filtrados = dbAlunos.filter(x => x.turma === turma);
+    let dbNotas = JSON.parse(localStorage.getItem("cese_notas")) || {};
+
+    filtrados.forEach(al => {
+      if(!dbNotas[al.username]) dbNotas[al.username] = { etapa1:[], etapa2:[], etapa3:[], rec_final:[] };
+      if(!dbNotas[al.username][et]) dbNotas[al.username][et] = [];
+
+      let row = dbNotas[al.username][et].find(x => x.materia === materia);
+      if(!row) {
+        if(et === 'rec_final') row = { materia: materia, prova:"", trabalho:"" };
+        else row = { materia: materia, av1:"", av2:"", af:"", sim:"", aq:"", rec:"" };
+        dbNotas[al.username][et].push(row);
+      }
+
+      if (et === 'rec_final') {
+        let fProva = document.getElementById(`coord_${al.username}_prova`);
+        let fTrab = document.getElementById(`coord_${al.username}_trabalho`);
+        if(fProva) row.prova = fProva.value !== "" ? parseFloat(fProva.value) : "";
+        if(fTrab) row.trabalho = fTrab.value !== "" ? parseFloat(fTrab.value) : "";
+      } else {
+        let fAv1 = document.getElementById(`coord_${al.username}_av1`);
+        let fAv2 = document.getElementById(`coord_${al.username}_av2`);
+        let fAf = document.getElementById(`coord_${al.username}_af`);
+        let fSim = document.getElementById(`coord_${al.username}_sim`);
+        let fAq = document.getElementById(`coord_${al.username}_aq`);
+        let fRec = document.getElementById(`coord_${al.username}_rec`);
+
+        if(fAv1) row.av1 = fAv1.value !== "" ? parseFloat(fAv1.value) : "";
+        if(fAv2) row.av2 = fAv2.value !== "" ? parseFloat(fAv2.value) : "";
+        if(fAf) row.af = fAf.value !== "" ? parseFloat(fAf.value) : "";
+        if(fSim) row.sim = fSim.value !== "" ? parseFloat(fSim.value) : "";
+        if(fAq) row.aq = fAq.value !== "" ? parseFloat(fAq.value) : "";
+        if(fRec) row.rec = fRec.value !== "" ? parseFloat(fRec.value) : "";
+      }
+    });
+
+    localStorage.setItem("cese_notas", JSON.stringify(dbNotas));
+    alert("Dados atualizados pela coordenação!");
+    renderInterfaceCoordenador();
+  }
+
+  function switchAdminTab(tab) {
+    document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.admin-content').forEach(c => c.classList.add('hidden'));
+    
+    document.getElementById(`tabBtn_${tab}`).classList.add('active');
+    document.getElementById(`tabContent_${tab}`).classList.remove('hidden');
+
+    if(tab === 'notas') renderInterfaceCoordenador();
+    if(tab === 'prof') renderListaProfessores();
+    if(tab === 'aluno') renderListaAlunosCoordenacao();
+    if(tab === 'comp') renderListaComponentes();
+  }
+
+  function renderFormulariosCadastroAuxiliares() {
+    let turmas = turmasPadrao;
+    let comps = JSON.parse(localStorage.getItem("cese_componentes")) || [];
+
+    document.getElementById("teacherTurmasCheckboxes").innerHTML = turmas.map(t => `
+      <label class="checkbox-item"><input type="checkbox" name="profTurmas" value="${t}"> ${t}</label>
+    `).join('');
+
+    document.getElementById("teacherSubjectsCheckboxes").innerHTML = comps.map(c => `
+      <label class="checkbox-item"><input type="checkbox" name="profMaterias" value="${c}"> ${c}</label>
+    `).join('');
+  }
+
+  function renderListaProfessores() {
+    let profs = JSON.parse(localStorage.getItem("cese_professores")) || [];
+    let html = profs.map((p, index) => `
+      <div class="user-item">
+        <div><b>${p.nome}</b> <br><small>User: ${p.username} | Matérias: ${p.materias.join(', ')}</small></div>
+        <div>
+          <button class="btn-edit" onclick="editarTeacher(${index})">Editar</button>
+          <button class="btn-delete" onclick="deletarTeacher(${index})">Excluir</button>
+        </div>
+      </div>
+    `).join('');
+    document.getElementById("teachersList").innerHTML = html || "<p>Nenhum professor registrado.</p>";
+  }
+
+  function salvarTeacher() {
+    let idx = document.getElementById("editTeacherIndex").value;
+    let nome = document.getElementById("newTeacherName").value.trim();
+    if(!nome) return alert("Insira o nome.");
+
+    let tBoxes = document.querySelectorAll('input[name="profTurmas"]:checked');
+    let mBoxes = document.querySelectorAll('input[name="profMaterias"]:checked');
+
+    let turmasSel = Array.from(tBoxes).map(x => x.value);
+    let materiasSel = Array.from(mBoxes).map(x => x.value);
+
+    let profs = JSON.parse(localStorage.getItem("cese_professores")) || [];
+    let user = formatarNomeUsuario(nome);
+
+    let obj = { nome: nome, username: user, password: "123", materias: materiasSel, turmas: turmasSel };
+
+    if(idx !== "") { profs[idx] = obj; } 
+    else { profs.push(obj); }
+
+    localStorage.setItem("cese_professores", JSON.stringify(profs));
+    limparFormTeacher();
+    renderListaProfessores();
+    alert("Docente salvo com sucesso!");
+  }
+
+  function editarTeacher(index) {
+    let profs = JSON.parse(localStorage.getItem("cese_professores")) || [];
+    let p = profs[index];
+    document.getElementById("editTeacherIndex").value = index;
+    document.getElementById("newTeacherName").value = p.nome;
+    document.getElementById("teacherFormTitle").innerText = "Editar Cadastro de Docente";
+
+    document.querySelectorAll('input[name="profTurmas"]').forEach(cb => cb.checked = p.turmas?.includes(cb.value));
+    document.querySelectorAll('input[name="profMaterias"]').forEach(cb => cb.checked = p.materias?.includes(cb.value));
+
+    gerarCredenciaisAutomaticas('prof');
+    document.getElementById("btnCancelTeacher").style.display = "block";
+  }
+
+  function deletarTeacher(index) {
+    if(confirm("Tem certeza que deseja remover este professor?")) {
+      let profs = JSON.parse(localStorage.getItem("cese_professores")) || [];
+      profs.splice(index, 1);
+      localStorage.setItem("cese_professores", JSON.stringify(profs));
+      renderListaProfessores();
+    }
+  }
+
+  function limparFormTeacher() {
+    document.getElementById("editTeacherIndex").value = "";
+    document.getElementById("newTeacherName").value = "";
+    document.getElementById("teacherFormTitle").innerText = "Cadastrar Novo Docente";
+    document.querySelectorAll('input[name="profTurmas"], input[name="profMaterias"]').forEach(cb => cb.checked = false);
+    document.getElementById("btnCancelTeacher").style.display = "none";
+    gerarCredenciaisAutomaticas('prof');
+  }
+
+  function renderListaAlunosCoordenacao() {
+    let fTurma = document.getElementById("filterTurmaList").value;
+    let alunos = JSON.parse(localStorage.getItem("cese_alunos")) || [];
+    let filtrados = alunos.filter(x => x.turma === fTurma);
+
+    let html = filtrados.map((al, index) => {
+      let globalIndex = alunos.findIndex(x => x.username === al.username);
+      return `
+        <div class="user-item">
+          <div><b>${al.nome}</b> <br><small>User: ${al.username} | Turma: ${al.turma}</small></div>
+          <div>
+            <button class="btn-edit" onclick="editarAluno(${globalIndex})">Editar</button>
+            <button class="btn-delete" onclick="deletarAluno(${globalIndex})">Excluir</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+    document.getElementById("studentsList").innerHTML = html || "<p>Nenhum aluno nesta turma.</p>";
+  }
+
+  function salvarAluno() {
+    let idx = document.getElementById("editStudentIndex").value;
+    let nome = document.getElementById("newStudentName").value.trim();
+    let turma = document.getElementById("newStudentTurma").value;
+    if(!nome) return alert("Insira o nome.");
+
+    let alunos = JSON.parse(localStorage.getItem("cese_alunos")) || [];
+    let dbNotas = JSON.parse(localStorage.getItem("cese_notas")) || {};
+    let comps = JSON.parse(localStorage.getItem("cese_componentes")) || [];
+    let user = formatarNomeUsuario(nome);
+
+    if(idx !== "") {
+      let velhoUser = alunos[idx].username;
+      alunos[idx].nome = nome;
+      alunos[idx].turma = turma;
+      alunos[idx].username = user;
+      
+      if(velhoUser !== user && dbNotas[velhoUser]) {
+        dbNotas[user] = dbNotas[velhoUser];
+        delete dbNotas[velhoUser];
+      }
+    } else {
+      alunos.push({ nome: nome, turma: turma, username: user, password: "123", faltas: { etapa1:0, etapa2:0, etapa3:0, rec_final:0 } });
+      dbNotas[user] = {
+        etapa1: comps.map(m => ({ materia: m, av1:"", av2:"", af:"", sim:"", aq:"", rec:"" })),
+        etapa2: comps.map(m => ({ materia: m, av1:"", av2:"", af:"", sim:"", aq:"", rec:"" })),
+        etapa3: comps.map(m => ({ materia: m, av1:"", av2:"", af:"", sim:"", aq:"", rec:"" })),
+        rec_final: comps.map(m => ({ materia: m, prova:"", trabalho:"" }))
+      };
+    }
+
+    localStorage.setItem("cese_alunos", JSON.stringify(alunos));
+    localStorage.setItem("cese_notas", JSON.stringify(dbNotas));
+    limparFormStudent();
+    renderListaAlunosCoordenacao();
+    alert("Aluno salvo com sucesso!");
+  }
+
+  function editarAluno(globalIndex) {
+    let alunos = JSON.parse(localStorage.getItem("cese_alunos")) || [];
+    let al = alunos[globalIndex];
+    document.getElementById("editStudentIndex").value = globalIndex;
+    document.getElementById("newStudentName").value = al.nome;
+    document.getElementById("newStudentTurma").value = al.turma;
+    document.getElementById("studentFormTitle").innerText = "Editar Cadastro de Aluno";
+
+    gerarCredenciaisAutomaticas('aluno');
+    document.getElementById("btnCancelStudent").style.display = "block";
+  }
+
+  function deletarAluno(globalIndex) {
+    if(confirm("Deseja mesmo deletar este estudante do banco pedagógico?")) {
+      let alunos = JSON.parse(localStorage.getItem("cese_alunos")) || [];
+      let dbNotas = JSON.parse(localStorage.getItem("cese_notas")) || {};
+      let user = alunos[globalIndex].username;
+
+      alunos.splice(globalIndex, 1);
+      if(dbNotas[user]) delete dbNotas[user];
+
+      localStorage.setItem("cese_alunos", JSON.stringify(alunos));
+      localStorage.setItem("cese_notas", JSON.stringify(dbNotas));
+      renderListaAlunosCoordenacao();
+    }
+  }
+
+  function limparFormStudent() {
+    document.getElementById("editStudentIndex").value = "";
+    document.getElementById("newStudentName").value = "";
+    document.getElementById("studentFormTitle").innerText = "Cadastrar Novo Aluno";
+    document.getElementById("btnCancelStudent").style.display = "none";
+    gerarCredenciaisAutomaticas('aluno');
+  }
+
+  function renderListaComponentes() {
+    let comps = JSON.parse(localStorage.getItem("cese_componentes")) || [];
+    document.getElementById("subjectsList").innerHTML = comps.map(c => `
+      <div class="user-item"><span>📚 ${c}</span></div>
+    `).join('');
+  }
+
+  function cadastrarComponente() {
+    let nome = document.getElementById("newSubjectName").value.trim();
+    if(!nome) return;
+
+    let comps = JSON.parse(localStorage.getItem("cese_componentes")) || [];
+    if(comps.includes(nome)) return alert("Componente já existe.");
+
+    comps.push(nome);
+    localStorage.setItem("cese_componentes", JSON.stringify(comps));
+    document.getElementById("newSubjectName").value = "";
+    
+    let dbNotas = JSON.parse(localStorage.getItem("cese_notas")) || {};
+    Object.keys(dbNotas).forEach(u => {
+      dbNotas[u].etapa1.push({ materia: nome, av1:"", av2:"", af:"", sim:"", aq:"", rec:"" });
+      dbNotas[u].etapa2.push({ materia: nome, av1:"", av2:"", af:"", sim:"", aq:"", rec:"" });
+      dbNotas[u].etapa3.push({ materia: nome, av1:"", av2:"", af:"", sim:"", aq:"", rec:"" });
+      dbNotas[u].rec_final.push({ materia: nome, prova:"", trabalho:"" });
+    });
+    localStorage.setItem("cese_notas", JSON.stringify(dbNotas));
+
+    renderListaComponentes();
+    renderFormulariosCadastroAuxiliares();
+    alert("Componente adicionado!");
+  }
+
+  function logout() {
+    sessionUser = null;
+    selectedRole = "";
+    document.getElementById("panel").classList.add("hidden");
+    document.getElementById("loginCard").classList.remove("hidden");
+    document.getElementById("credentialsArea").classList.add("hidden");
+    document.querySelectorAll('.profile-card').forEach(c => c.classList.remove('active'));
+    document.getElementById("usernameInput").value = "";
+    document.getElementById("passwordInput").value = "";
+  }
+</script>
+
+</body>
+</html>
